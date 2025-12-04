@@ -1,163 +1,267 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>藏宝大作战</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>藏宝大作战 - 移动版</title>
     <style>
+        :root {
+            --primary-color: #2a6496;
+            --primary-hover: #184b72;
+            --bg-color: #f0f4f8;
+            --cell-bg: #ffffff;
+            --cell-border: #d1d9e6;
+            --success-bg: #d4edda;
+            --success-text: #155724;
+            --error-bg: #f8d7da;
+            --error-text: #721c24;
+        }
+
         body {
-            font-family: 'Arial', sans-serif;
-            background-color: #f9fbfd;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
             color: #333;
             text-align: center;
             margin: 0;
-            padding: 0;
+            padding: 10px;
+            -webkit-tap-highlight-color: transparent; 
         }
 
         h1 {
-            font-size: 2rem;
-            color: #2a6496;
-            margin: 20px 0;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin: 10px 0 20px;
         }
 
         .container {
-            max-width: 800px;
+            max-width: 600px;
             margin: 0 auto;
-            padding: 20px;
+            padding-bottom: 50px;
         }
 
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center; /* 居中排列按钮 */
-            gap: 15px; /* 按钮之间间距 */
-            margin: 20px 0;
+        /* 控制面板区域适配 */
+        .controls-group {
             background: #fff;
             padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            max-width: 400px;
-            margin: 20px auto;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
         }
 
-        .controls label {
+        .controls-row {
             display: flex;
             align-items: center;
-            font-size: 0.9rem;
+            justify-content: center;
+            width: 100%;
+            gap: 10px;
         }
 
-        .controls input[type="number"], .controls select {
-            width: 90px;
-            margin-left: 8px;
-            padding: 5px;
+        label {
+            font-size: 0.9rem;
+            color: #555;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        /* 输入框优化 */
+        input[type="number"], select {
+            padding: 8px;
             font-size: 1rem;
             border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-
-        .controls button {
-            padding: 8px 16px;
-            font-size: 1rem;
-            color: white;
-            background-color: #2a6496;
-            border: none;
             border-radius: 6px;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            min-width: 100px;
+            background: #fff;
+            margin-left: 5px;
+            width: 60px;
             text-align: center;
         }
+        
+        select {
+            width: auto;
+            min-width: 100px;
+        }
 
+        /* 按钮通用样式 */
+        button {
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            color: white;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.1s, background-color 0.2s;
+            touch-action: manipulation;
+        }
 
-        .controls button:hover {
-            background-color: #184b72;
+        button:active {
+            transform: scale(0.96);
+        }
+
+        button.secondary {
+            background-color: #6c757d;
+        }
+
+        button.mode-active {
+            background-color: #28a745;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+            font-weight: bold;
+        }
+
+        /* 针对排除模式的特殊样式 */
+        button#btn-x.mode-active {
+            background-color: #dc3545; /* 红色激活状态 */
+        }
+
+        /* 网格容器：自适应宽度 */
+        .grid-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            overflow: auto;
         }
 
         .grid-container {
             display: grid;
-            gap: 2px;
-            margin: 20px auto;
-            padding: 10px;
+            gap: 4px;
+            padding: 8px;
             background: white;
             border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            max-width: fit-content;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            max-width: 100%; 
         }
 
+        /* 单元格 */
         .grid-cell {
-            width: 50px;
-            height: 50px;
-            text-align: center;
-            line-height: 50px;
-            border: 1px solid #ddd;
-            background-color: #fff;
-            font-size: 18px;
-            cursor: pointer;
             position: relative;
-            transition: background-color 0.3s ease, box-shadow 0.3s ease;
-            border-radius: 6px;
+            background-color: #f8f9fa;
+            border: 1px solid var(--cell-border);
+            border-radius: 4px;
+            cursor: pointer;
+            aspect-ratio: 1 / 1;
+            min-width: 35px; 
+            min-height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+            user-select: none;
         }
 
-        .grid-cell:hover {
-            background-color: #f0f8ff;
-            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        @media (min-width: 600px) {
+            .grid-cell {
+                width: 50px;
+                height: 50px;
+            }
         }
 
         .grid-cell input {
             width: 100%;
             height: 100%;
-            text-align: center; /* 水平居中 */
-            font-size: 18px;
             border: none;
-            background-color: transparent;
-            display: flex; /* 使用 flex 布局 */
-            justify-content: center; /* 水平居中对齐 */
-            align-items: center; /* 垂直居中对齐 */
-            padding: 0; /* 移除内边距 */
-            box-sizing: border-box; /* 防止尺寸受 padding 影响 */
+            background: transparent;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            padding: 0;
+            margin: 0;
+            outline: none;
+            -moz-appearance: textfield;
+            /* 确保输入框在标记层之上 */
+            z-index: 2; 
+        }
+        
+        .grid-cell input::-webkit-outer-spin-button,
+        .grid-cell input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
 
-        .treasure {
-            background-image: url('box.png');
-            background-size: contain;
-            background-repeat: no-repeat;
-            background-position: center;
+        /* 宝箱样式 (使用 emoji) */
+        .treasure::after {
+            content: "💎";
+            font-size: 1.2rem;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1;
         }
 
+        /* 排除样式 (❌) */
+        .x-mark::after {
+            content: "❌";
+            font-size: 1rem;
+            color: #dc3545;
+            animation: popIn 0.2s ease-out;
+            z-index: 1;
+        }
+        
+        /* 确保输入框和图标互斥显示逻辑在JS控制，CSS辅助定位 */
+
+        /* 状态样式 */
         .error {
-            background-color: #ffdddd;
-            animation: shake 0.3s;
+            background-color: var(--error-bg) !important;
+            border-color: var(--error-text);
+            animation: shake 0.4s;
         }
-
+        
         .success {
-            background-color: #ddffdd;
-            animation: bounce 0.3s;
+            background-color: var(--success-bg) !important;
+            border-color: var(--success-text);
+            animation: bounce 0.4s;
         }
 
         .check-button {
-            margin: 20px auto;
-            padding: 10px 20px;
+            width: 80%;
+            max-width: 300px;
+            padding: 12px;
             font-size: 1.1rem;
-            color: white;
-            background-color: #3c763d;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            display: inline-block; /* 居中对齐 */
+            background-color: #28a745;
+            margin-top: 10px;
+            margin-bottom: 30px;
         }
 
-        .check-button:hover {
-            background-color: #2d5d2b;
+        /* 自定义 Toast 提示 */
+        #toast {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 25px;
+            padding: 12px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
         }
 
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            50% { transform: translateX(5px); }
-            75% { transform: translateX(-5px); }
+            20%, 60% { transform: translateX(-4px); }
+            40%, 80% { transform: translateX(4px); }
         }
 
         @keyframes bounce {
@@ -167,88 +271,251 @@
     </style>
 </head>
 <body>
+
     <h1>藏宝大作战</h1>
+
     <div class="container">
-        <div class="controls">
-            <label>行数: <input type="number" id="rows" value="4" min="1" max="20"></label>
-            <label>列数: <input type="number" id="cols" value="4" min="1" max="20"></label>
-            <button onclick="updateGrid()">生成方阵</button>
+        
+        <!-- 设置区域 -->
+        <div class="controls-group">
+            <div class="controls-row">
+                <label>行: <input type="number" id="rows" value="4" min="2" max="15" inputmode="numeric"></label>
+                <label>列: <input type="number" id="cols" value="4" min="2" max="10" inputmode="numeric"></label>
+            </div>
+            <button onclick="updateGrid()" style="width: 100%;">重置 / 生成新方阵</button>
         </div>
-        <div class="controls">
-            <button onclick="setMode('mark')">标记数字</button>
-            <button onclick="setMode('treasure')">寻找宝箱</button>
+
+        <!-- 模式切换区域 -->
+        <div class="controls-group">
+            <button id="btn-mark" onclick="setMode('mark')" class="mode-active" style="flex:1;">📝 标记数字</button>
+            <button id="btn-treasure" onclick="setMode('treasure')" class="secondary" style="flex:1;">💎 寻找宝箱</button>
+            <button id="btn-x" onclick="setMode('x-mark')" class="secondary" style="flex:1;">❌ 排除</button>
         </div>
-        <div class="controls">
-            <label>关卡选择:
-                <select id="level" onchange="loadLevel()">
+
+        <!-- 关卡区域 -->
+        <div class="controls-group">
+            <label style="flex: 1;">
+                <select id="level" onchange="loadLevel()" style="width: 100%; padding: 10px;">
+                    <option value="" disabled selected>选择关卡...</option>
                     <option value="1">关卡 1</option>
                     <option value="2">关卡 2</option>
                     <option value="3">关卡 3</option>
                     <option value="4">关卡 4</option>
                     <option value="5">关卡 5</option>
-                    <option value="6">关卡 6</option>
-                    <option value="7">关卡 7</option>
-                    <option value="8">关卡 8</option>
-                    <option value="9">关卡 9</option>
-                    <option value="10">关卡 10</option>
                 </select>
             </label>
-            <button onclick="saveLevel()">保存关卡</button>
+            <button onclick="saveLevel()" class="secondary">保存进度</button>
         </div>
-        <div class="grid-container" id="grid"></div>
-        <button onclick="checkGrid()" class="check-button">检查</button>
+
+        <!-- 游戏网格 -->
+        <div class="grid-wrapper">
+            <div class="grid-container" id="grid"></div>
+        </div>
+
+        <button onclick="checkGrid()" class="check-button">✅ 检查答案</button>
     </div>
 
+    <!-- 自定义提示框 -->
+    <div id="toast">提示信息</div>
+
     <script>
-        // 保留逻辑代码，布局保持与原版一致。
         let mode = 'mark';
+
+        // 预设关卡数据
+        const presets = {
+            "1": {
+                rows: 4,
+                cols: 4,
+                // 图1 配置: (0,0):0, (0,1):1, (1,0):2, (1,2):3, (2,3):3, (3,2):2
+                data: [
+                    {row: 0, col: 0, mark: "0"}, {row: 0, col: 1, mark: "1"},
+                    {row: 1, col: 0, mark: "2"}, {row: 1, col: 2, mark: "3"},
+                    {row: 2, col: 3, mark: "3"},
+                    {row: 3, col: 2, mark: "2"}
+                ]
+            },
+            "2": {
+                rows: 5,
+                cols: 5,
+                // 图2 配置: (0,0):0, (0,1):3, (1,3):3, (2,1):3, (3,2):5, (4,4):3
+                data: [
+                    {row: 0, col: 0, mark: "0"}, {row: 0, col: 1, mark: "3"},
+                    {row: 1, col: 3, mark: "3"},
+                    {row: 2, col: 1, mark: "3"},
+                    {row: 3, col: 2, mark: "5"},
+                    {row: 4, col: 4, mark: "3"}
+                ]
+            }
+        };
+
+        // 初始化：默认 4x4 空白
+        window.onload = function() {
+            generateGrid(4, 4);
+        };
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 2000);
+        }
 
         function generateGrid(rows = 4, cols = 4) {
             const grid = document.getElementById('grid');
-            grid.style.gridTemplateRows = `repeat(${rows}, 50px)`;
-            grid.style.gridTemplateColumns = `repeat(${cols}, 50px)`;
+            
+            // 更新输入框显示
+            document.getElementById('rows').value = rows;
+            document.getElementById('cols').value = cols;
+
+            // 设置CSS Grid
+            grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            
+            // 动态计算单元格大小
+            const screenWidth = Math.min(window.innerWidth - 40, 600); 
+            const idealCellSize = Math.floor((screenWidth) / cols) - 6; 
+            const finalSize = Math.max(30, Math.min(idealCellSize, 60)); 
+            
             grid.innerHTML = '';
+            
             for (let i = 0; i < rows; i++) {
                 for (let j = 0; j < cols; j++) {
                     const cell = document.createElement('div');
                     cell.classList.add('grid-cell');
                     cell.dataset.row = i;
                     cell.dataset.col = j;
-                    cell.onclick = () => handleCellClick(cell);
+                    
+                    cell.style.width = `${finalSize}px`;
+                    cell.style.height = `${finalSize}px`;
+
+                    cell.addEventListener('click', (e) => {
+                        // 标记模式下点击 input 不触发外层点击
+                        if(e.target.tagName === 'INPUT' && mode === 'mark') return;
+                        handleCellClick(cell);
+                    });
+
                     grid.appendChild(cell);
                 }
             }
         }
 
         function updateGrid() {
-            const rows = parseInt(document.getElementById('rows').value) || 4;
-            const cols = parseInt(document.getElementById('cols').value) || 4;
+            let rows = parseInt(document.getElementById('rows').value) || 4;
+            let cols = parseInt(document.getElementById('cols').value) || 4;
+            
+            if(window.innerWidth < 600 && cols > 10) {
+                showToast("手机屏幕较小，建议列数小于 10");
+                cols = 10;
+                document.getElementById('cols').value = 10;
+            }
+
             generateGrid(rows, cols);
+            showToast("新方阵已生成！");
+            // 重置关卡选择框，因为现在是自定义状态
+            document.getElementById('level').value = "";
         }
 
         function setMode(newMode) {
             mode = newMode;
+            
+            const btnMark = document.getElementById('btn-mark');
+            const btnTreasure = document.getElementById('btn-treasure');
+            const btnX = document.getElementById('btn-x');
+            
+            // 重置所有按钮状态
+            [btnMark, btnTreasure, btnX].forEach(btn => {
+                btn.className = 'secondary';
+            });
+
+            // 激活当前按钮
+            if (mode === 'mark') {
+                btnMark.className = 'mode-active';
+                showToast("模式：标记数字 (设置规则)");
+            } else if (mode === 'treasure') {
+                btnTreasure.className = 'mode-active';
+                showToast("模式：放置宝箱 (💎)");
+            } else if (mode === 'x-mark') {
+                btnX.className = 'mode-active';
+                showToast("模式：标记空地 (❌)");
+            }
+
+            // 清除验证状态
             document.querySelectorAll('.grid-cell').forEach(cell => {
                 cell.classList.remove('error', 'success');
             });
-            alert(`已切换到${newMode === 'mark' ? '标记模式' : '寻找宝箱模式'}`);
         }
 
         function handleCellClick(cell) {
             const input = cell.querySelector('input');
+            const hasTreasure = cell.classList.contains('treasure');
+            const hasX = cell.classList.contains('x-mark');
+
+            // 1. 寻宝模式
             if (mode === 'treasure') {
-                if (input && input.value.trim() !== '') return;
-                cell.classList.toggle('treasure');
+                if (input && input.value.trim() !== '') {
+                    showToast("数字格子不能放宝箱");
+                    return;
+                }
+                
+                // 自动覆盖逻辑：如果有X，直接清除X并设为宝箱
+                if (hasX) {
+                    cell.classList.remove('x-mark');
+                    cell.classList.add('treasure');
+                } else {
+                    cell.classList.toggle('treasure');
+                }
+
+                if (navigator.vibrate) navigator.vibrate(10);
                 return;
             }
-            if (mode === 'mark' && !input) {
-                const newInput = document.createElement('input');
-                newInput.type = 'number';
-                newInput.min = 0;
-                newInput.oninput = () => {
-                    newInput.value = newInput.value.replace(/[^0-9]/g, '');
-                };
-                cell.appendChild(newInput);
+            
+            // 2. 排除模式 (❌)
+            if (mode === 'x-mark') {
+                if (input && input.value.trim() !== '') {
+                    showToast("数字格子不需要排除");
+                    return;
+                }
+
+                // 自动覆盖逻辑：如果有宝箱，直接清除宝箱并设为X
+                if (hasTreasure) {
+                    cell.classList.remove('treasure');
+                    cell.classList.add('x-mark');
+                } else {
+                    cell.classList.toggle('x-mark');
+                }
+
+                if (navigator.vibrate) navigator.vibrate(10);
+                return;
+            }
+
+            // 3. 数字标记模式
+            if (mode === 'mark') {
+                if (hasTreasure || hasX) {
+                    showToast("请先移除宝箱或标记");
+                    return;
+                }
+
+                if (!input) {
+                    const newInput = document.createElement('input');
+                    newInput.type = 'number';
+                    newInput.inputMode = 'numeric';
+                    newInput.pattern = '[0-9]*';
+                    newInput.min = 0;
+                    
+                    cell.appendChild(newInput);
+                    newInput.focus();
+
+                    newInput.oninput = () => {
+                        newInput.value = newInput.value.replace(/[^0-9]/g, '');
+                    };
+                    
+                    newInput.onblur = () => {
+                        if (newInput.value === '') {
+                            cell.removeChild(newInput);
+                        }
+                    };
+                } else {
+                    input.focus();
+                }
             }
         }
 
@@ -256,66 +523,132 @@
             const rows = parseInt(document.getElementById('rows').value);
             const cols = parseInt(document.getElementById('cols').value);
             const grid = document.getElementById('grid');
+            let allCorrect = true;
+            let hasChecks = false;
+
             grid.querySelectorAll('.grid-cell').forEach(cell => {
                 const input = cell.querySelector('input');
+                
                 if (input && input.value.trim() !== '') {
+                    hasChecks = true;
                     let count = 0;
+                    const cRow = parseInt(cell.dataset.row);
+                    const cCol = parseInt(cell.dataset.col);
+
+                    // 检查行
                     for (let i = 0; i < cols; i++) {
-                        if (grid.querySelector(`.grid-cell[data-row="${cell.dataset.row}"][data-col="${i}"]`).classList.contains('treasure')) count++;
+                        const target = grid.querySelector(`.grid-cell[data-row="${cRow}"][data-col="${i}"]`);
+                        if (target && target.classList.contains('treasure')) count++;
                     }
+                    // 检查列
                     for (let i = 0; i < rows; i++) {
-                        if (grid.querySelector(`.grid-cell[data-row="${i}"][data-col="${cell.dataset.col}"]`).classList.contains('treasure')) count++;
+                        const target = grid.querySelector(`.grid-cell[data-row="${i}"][data-col="${cCol}"]`);
+                        if (target && target.classList.contains('treasure')) count++;
                     }
-                    count -= cell.classList.contains('treasure') ? 1 : 0;
-                    cell.classList.toggle('success', count === parseInt(input.value));
-                    cell.classList.toggle('error', count !== parseInt(input.value));
+                    
+                    // 排除自身（虽然本身不能是宝箱，但逻辑上保持严谨）
+                    if(cell.classList.contains('treasure')) count--;
+
+                    const targetVal = parseInt(input.value);
+                    const isCorrect = count === targetVal;
+
+                    if (isCorrect) {
+                        cell.classList.add('success');
+                        cell.classList.remove('error');
+                    } else {
+                        cell.classList.add('error');
+                        cell.classList.remove('success');
+                        allCorrect = false;
+                    }
+                } else {
+                    cell.classList.remove('success', 'error');
                 }
             });
+
+            if (!hasChecks) {
+                showToast("请先在格子里标记一些数字规则！");
+            } else if (allCorrect) {
+                showToast("🎉 太棒了！解答正确！");
+                if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            } else {
+                showToast("❌ 还有错误，再检查一下周围的宝箱数量。");
+                if (navigator.vibrate) navigator.vibrate(200);
+            }
         }
 
         function saveLevel() {
             const level = document.getElementById('level').value;
+            if(!level) {
+                showToast("请先选择一个关卡槽位");
+                return;
+            }
             const rows = parseInt(document.getElementById('rows').value);
             const cols = parseInt(document.getElementById('cols').value);
             const data = [];
+            
             document.querySelectorAll('.grid-cell').forEach(cell => {
                 const input = cell.querySelector('input');
                 data.push({
                     row: cell.dataset.row,
                     col: cell.dataset.col,
                     mark: input ? input.value : null,
-                    treasure: cell.classList.contains('treasure')
+                    treasure: cell.classList.contains('treasure'),
+                    xMark: cell.classList.contains('x-mark') // 保存排除标记
                 });
             });
-            localStorage.setItem(`level-${level}`, JSON.stringify({ rows, cols, data }));
-            alert(`关卡 ${level} 已保存！`);
+            
+            localStorage.setItem(`treasure-level-${level}`, JSON.stringify({ rows, cols, data }));
+            showToast(`进度已保存至关卡 ${level}！`);
         }
 
         function loadLevel() {
             const level = document.getElementById('level').value;
-            const saved = localStorage.getItem(`level-${level}`);
-            if (!saved) {
-                alert('未保存的关卡，加载默认设置');
-                generateGrid();
+            
+            // 1. 尝试从 localStorage 加载用户存档
+            const saved = localStorage.getItem(`treasure-level-${level}`);
+            
+            if (saved) {
+                showToast(`加载关卡 ${level} (用户存档)`);
+                renderLevelData(JSON.parse(saved));
                 return;
             }
-            const { rows, cols, data } = JSON.parse(saved);
+
+            // 2. 如果没有存档，尝试加载预设
+            if (presets[level]) {
+                showToast(`加载关卡 ${level} (默认题目)`);
+                renderLevelData(presets[level]);
+                return;
+            }
+            
+            // 3. 都没有，加载空白 4x4
+            showToast(`关卡 ${level} 无数据，已重置`);
+            generateGrid(4, 4);
+        }
+
+        // 辅助函数：根据数据渲染界面
+        function renderLevelData({ rows, cols, data }) {
             generateGrid(rows, cols);
             const grid = document.getElementById('grid');
-            data.forEach(cellData => {
+            
+            // 确保 data 是数组 (预设数据格式略有不同，这里做统一处理)
+            const cellList = Array.isArray(data) ? data : [];
+
+            cellList.forEach(cellData => {
                 const cell = grid.querySelector(`.grid-cell[data-row="${cellData.row}"][data-col="${cellData.col}"]`);
-                if (cellData.treasure) cell.classList.add('treasure');
-                if (cellData.mark !== null) {
-                    const input = document.createElement('input');
-                    input.type = 'number';
-                    input.value = cellData.mark;
-                    input.readOnly = true;
-                    cell.appendChild(input);
+                if (cell) {
+                    if (cellData.treasure) cell.classList.add('treasure');
+                    if (cellData.xMark) cell.classList.add('x-mark');
+                    
+                    if (cellData.mark !== null && cellData.mark !== undefined) {
+                        const input = document.createElement('input');
+                        input.type = 'number';
+                        input.inputMode = 'numeric';
+                        input.value = cellData.mark;
+                        cell.appendChild(input);
+                    }
                 }
             });
         }
-
-        generateGrid();
     </script>
 </body>
 </html>
